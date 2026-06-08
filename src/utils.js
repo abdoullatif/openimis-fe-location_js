@@ -2,8 +2,12 @@ export function healthFacilityLabel(hf) {
   return !!hf ? `${hf.code} ${hf.name}` : "";
 }
 
-export function locationLabel(l) {
-  return !!l ? `${l.code} ${l.name}` : "";
+export function locationLabel(l, options = {}) {
+  if (!l) return "";
+  if (options.nameOnly) {
+    return l.name ?? "";
+  }
+  return `${l.code ?? ""} ${l.name ?? ""}`.trim();
 }
 
 export const LOCATION_SUMMARY_PROJECTION = ["id", "uuid", "code", "name", "type"];

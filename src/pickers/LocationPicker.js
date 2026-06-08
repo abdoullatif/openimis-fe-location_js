@@ -34,6 +34,7 @@ const LocationPicker = (props) => {
     withPlaceholder,
     restrictedOptions,
     title = '',
+    nameOnly = false,
   } = props;
   const [open, setOpen] = useState(false);
   const [resetKey, setResetKey] = useState();
@@ -50,8 +51,10 @@ const LocationPicker = (props) => {
   const districts = useSelector((state) => state.loc[`l1s`]);
 
   const dispatch = useDispatch();
-  const handleChange = (__, value) => {
-    onChange(value, locationLabel(value));
+  const formatLabel = (option) => locationLabel(option, { nameOnly });
+
+  const handleChange = (__, selectedValue) => {
+    onChange(selectedValue, formatLabel(selectedValue));
     if (!multiple) setOpen(false);
   };
 
@@ -118,8 +121,12 @@ const LocationPicker = (props) => {
       onClose={() => setOpen(false)}
       autoComplete
       value={value}
-      getOptionLabel={(option) => locationLabel(option)}
-      getOptionSelected={(option, value) => option.id === value.id}
+      getOptionLabel={formatLabel}
+      getOptionSelected={(option, selected) => {
+        if (!option || !selected) return false;
+        if (option.uuid && selected.uuid) return option.uuid === selected.uuid;
+        return option.id === selected.id;
+      }}
       onChange={handleChange}
       filterOptions={filterOptions}
       filterSelectedOptions={filterSelectedOptions}
